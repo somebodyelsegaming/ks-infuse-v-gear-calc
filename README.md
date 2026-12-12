@@ -31,7 +31,7 @@ Red T1 piece shows 300 at infusion 0 and 318 at infusion 4).
 
 ## Credits
 
-Costs and stats come from Kingshot Optimizer, copied December 2026:
+Costs and stats come from Kingshot Optimizer, referenced 2026-12-11:
 
 - [Governor gear upgrade costs and stats](https://kingshotoptimizer.com/governor-gear/references/)
 - [Infusion costs and stat bonuses](https://kingshotoptimizer.com/governor-gear/references/infusion/)

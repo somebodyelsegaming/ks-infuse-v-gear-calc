@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GovGear: Infuse or Upgrade</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1b1f24; --muted: #5b6470;
+    --line: #d9dde3; --accent: #2563eb; --accent-soft: #e8efff; --inf: #7c3aed; --up: #b45309;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418; --card: #1a1f25; --text: #e6e9ed; --muted: #9aa4b0;
+      --line: #2c333c; --accent: #6b9bff; --accent-soft: #1c2a45; --inf: #a78bfa; --up: #f0a646;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  p { margin: 0 0 10px; }
+  .sub, .small { color: var(--muted); font-size: .9rem; }
+  .sub { margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
+  select { width: 100%; padding: 10px 8px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+  input[type=text] { width: 100%; padding: 10px 8px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+  .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card > .grid + .grid, .check, #pieces { margin-top: 14px; }
+  .check { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+  .check input { width: 18px; height: 18px; margin: 0; }
+  #pieces .grid + .grid { margin-top: 10px; }
+  .hero { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .step { background: var(--card); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+  .step h3 { margin: 0 0 6px; font-size: .9rem; color: var(--muted); }
+  .step b { display: block; font-size: 1.3rem; line-height: 1.35; }
+  a { color: var(--accent); }
+  .opt { margin: 14px 0; }
+  .opt div { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
+  .opt strong { font-size: 1.3rem; white-space: nowrap; }
+  .track { height: 18px; background: var(--line); border-radius: 5px; overflow: hidden; margin-top: 4px; }
+  .track i { display: block; height: 100%; }
+  .inf { background: var(--inf); } .up { background: var(--up); }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: .9rem; color: var(--muted); padding: 6px; border-bottom: 2px solid var(--line); }
+  td { padding: 7px 6px; border-bottom: 1px solid var(--line); }
+  td:nth-child(1) { white-space: nowrap; width: 9.5em; }
+  td:nth-child(2) { font-weight: 700; font-size: 1.15rem; width: 5.5em; font-variant-numeric: tabular-nums; }
+  td .track { height: 12px; margin: 0; }
+  ul { margin: 8px 0 0; padding-left: 20px; } li { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>GovGear: Infuse or Upgrade</h1>
+  <p class="sub">Enter what you have and see what you might want to upgrade next.</p>
+  <p>This calculator helps highlight the tipping points: when it is better to infuse, and when it is better to upgrade the gear itself.</p>
+  <p class="sub">All costs and stats come from the reference material at <a href="https://kingshotoptimizer.com/">Kingshot Optimizer</a>. Much love to them for all the work they do.<br>This page and its calculations were put together by <a href="https://somebodyelsegaming.github.io/">Somebody Else, the gnome you know</a>.</p>
+
+  <div class="card">
+    <h2>What materials do you have?</h2>
+    <div class="grid three">
+      <div><label for="satin">Satin</label><input id="satin" type="text" inputmode="numeric" autocomplete="off" maxlength="10" value="200000"></div>
+      <div><label for="threads">Threads</label><input id="threads" type="text" inputmode="numeric" autocomplete="off" maxlength="10" value="2000"></div>
+      <div><label for="visions">Visions</label><input id="visions" type="text" inputmode="numeric" autocomplete="off" maxlength="10" value="400"></div>
+    </div>
+    <div class="grid">
+      <div><label for="count">How many pieces are you working on?</label><select id="count"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+    </div>
+    <label class="check" id="sameWrap"><input type="checkbox" id="same" checked> They are all at the same level</label>
+    <div id="pieces"></div>
+  </div>
+
+  <div class="card hero" aria-live="polite">
+    <h2>A proposed plan</h2>
+    <div id="plan"></div>
+    <p id="left"></p>
+  </div>
+
+  <div class="card" id="cmp">
+    <h2>Why not just upgrade the gear?</h2>
+    <p>Attack and defense you would gain from the same materials<span id="across"></span>:</p>
+    <div class="opt"><div><span>The plan above</span><strong id="infVal"></strong></div><div class="track"><i class="inf" id="infBar"></i></div></div>
+    <div class="opt"><div><span>Only upgrading gear, no infusion</span><strong id="upVal"></strong></div><div class="track"><i class="up" id="upBar"></i></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Quick reference: tipping points</h2>
+    <p>Find your gear. Infuse to that level, then buy the next star. Then move down one row and repeat.</p>
+    <table>
+      <thead><tr><th>Your gear</th><th>Infuse to</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="small" style="margin-top:10px">Green, Blue or Purple gear? Use the planner above.</p>
+  </div>
+
+  <div class="card">
+    <h2>Good to know</h2>
+    <ul>
+      <li><b>Infusion multiplies.</b> Level 10 is 15%, so an 87.38% piece becomes 87.38 × 1.15 = 100.48%. Deployment capacity on Red gear is multiplied the same way, based on player reports.</li>
+      <li><b>The plan goes for the most attack and defense.</b> Deployment capacity and set bonuses do not affect what it picks.</li>
+      <li><b>Costs and stats were copied in December 2026.</b> If the game changes them, this page will be out of date. They came from these two pages:
+        <ul>
+          <li><a href="https://kingshotoptimizer.com/governor-gear/references/">Governor gear upgrade costs and stats</a></li>
+          <li><a href="https://kingshotoptimizer.com/governor-gear/references/infusion/">Infusion costs and stat bonuses</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</main>
+<script>
+// [gear, satin, threads, visions, stat %, deployment capacity]: the cost is for this one purchase.
+// "+ 2/5" is a partial upgrade: 2 of the 5 small purchases toward the next star.
+const GEAR = [
+  ["Green 0★", 1500, 15, 0, 9.35, 0],
+  ["Green 1★", 3800, 40, 0, 12.75, 0],
+  ["Blue 0★", 7000, 70, 0, 17.0, 0],
+  ["Blue 1★", 9700, 95, 0, 21.25, 0],
+  ["Blue 2★", 1000, 10, 45, 25.5, 0],
+  ["Blue 3★", 1000, 10, 50, 29.75, 0],
+  ["Purple 0★", 1500, 15, 60, 34.0, 0],
+  ["Purple 1★", 1500, 15, 70, 36.89, 0],
+  ["Purple 2★", 6500, 65, 40, 39.78, 0],
+  ["Purple 3★", 8000, 80, 50, 42.67, 0],
+  ["Purple T1 0★", 10000, 95, 60, 45.56, 0],
+  ["Purple T1 1★", 11000, 110, 70, 48.45, 0],
+  ["Purple T1 2★", 13000, 130, 85, 51.34, 0],
+  ["Purple T1 3★", 15000, 160, 100, 54.23, 0],
+  ["Gold 0★", 22000, 220, 40, 56.78, 0],
+  ["Gold 1★", 23000, 230, 40, 59.33, 0],
+  ["Gold 2★", 25000, 250, 45, 61.88, 0],
+  ["Gold 3★", 26000, 260, 45, 64.43, 0],
+  ["Gold T1 0★", 28000, 280, 45, 66.98, 0],
+  ["Gold T1 1★", 30000, 300, 55, 69.53, 0],
+  ["Gold T1 2★", 32000, 320, 55, 72.08, 0],
+  ["Gold T1 3★", 35000, 340, 55, 74.63, 0],
+  ["Gold T2 0★", 38000, 360, 55, 77.18, 0],
+  ["Gold T2 1★", 43000, 430, 75, 79.73, 0],
+  ["Gold T2 2★", 45000, 460, 80, 82.28, 0],
+  ["Gold T2 3★", 48000, 500, 85, 84.83, 0],
+  ["Gold T2 3★ + 1/5", 12000, 120, 24, 85.34, 0],
+  ["Gold T2 3★ + 2/5", 12000, 120, 24, 85.85, 0],
+  ["Gold T2 3★ + 3/5", 12000, 120, 24, 86.36, 0],
+  ["Gold T2 3★ + 4/5", 12000, 120, 24, 86.87, 0],
+  ["Gold T3 0★", 12000, 120, 24, 87.38, 0],
+  ["Gold T3 0★ + 1/5", 14000, 140, 28, 87.89, 0],
+  ["Gold T3 0★ + 2/5", 14000, 140, 28, 88.4, 0],
+  ["Gold T3 0★ + 3/5", 14000, 140, 28, 88.91, 0],
+  ["Gold T3 0★ + 4/5", 14000, 140, 28, 89.42, 0],
+  ["Gold T3 1★", 14000, 140, 28, 89.93, 0],
+  ["Gold T3 1★ + 1/5", 16000, 160, 32, 90.44, 0],
+  ["Gold T3 1★ + 2/5", 16000, 160, 32, 90.95, 0],
+  ["Gold T3 1★ + 3/5", 16000, 160, 32, 91.46, 0],
+  ["Gold T3 1★ + 4/5", 16000, 160, 32, 91.97, 0],
+  ["Gold T3 2★", 16000, 160, 32, 92.48, 0],
+  ["Gold T3 2★ + 1/5", 18000, 180, 36, 92.98, 0],
+  ["Gold T3 2★ + 2/5", 18000, 180, 36, 93.48, 0],
+  ["Gold T3 2★ + 3/5", 18000, 180, 36, 93.98, 0],
+  ["Gold T3 2★ + 4/5", 18000, 180, 36, 94.49, 0],
+  ["Gold T3 3★", 18000, 180, 36, 95.0, 0],
+  ["Gold T3 3★ + 1/5", 21600, 216, 44, 95.5, 0],
+  ["Gold T3 3★ + 2/5", 21600, 216, 44, 96.0, 0],
+  ["Gold T3 3★ + 3/5", 21600, 216, 44, 96.5, 0],
+  ["Gold T3 3★ + 4/5", 21600, 216, 44, 97.0, 0],
+  ["Red 0★", 21600, 216, 44, 97.5, 10],
+  ["Red 0★ + 1/5", 22800, 228, 46, 98.0, 20],
+  ["Red 0★ + 2/5", 22800, 228, 46, 98.5, 30],
+  ["Red 0★ + 3/5", 22800, 228, 46, 99.0, 40],
+  ["Red 0★ + 4/5", 22800, 228, 46, 99.5, 50],
+  ["Red 1★", 22800, 228, 46, 100.0, 60],
+  ["Red 1★ + 1/5", 24200, 242, 48, 100.5, 70],
+  ["Red 1★ + 2/5", 24200, 242, 48, 101.0, 80],
+  ["Red 1★ + 3/5", 24200, 242, 48, 101.5, 90],
+  ["Red 1★ + 4/5", 24200, 242, 48, 102.0, 100],
+  ["Red 2★", 24200, 242, 48, 102.5, 110],
+  ["Red 2★ + 1/5", 25600, 256, 50, 103.0, 120],
+  ["Red 2★ + 2/5", 25600, 256, 50, 103.5, 130],
+  ["Red 2★ + 3/5", 25600, 256, 50, 104.0, 140],
+  ["Red 2★ + 4/5", 25600, 256, 50, 104.5, 150],
+  ["Red 3★", 25600, 256, 50, 105.0, 160],
+  ["Red 3★ + 1/5", 30800, 308, 60, 105.5, 170],
+  ["Red 3★ + 2/5", 30800, 308, 60, 106.0, 180],
+  ["Red 3★ + 3/5", 30800, 308, 60, 106.5, 190],
+  ["Red 3★ + 4/5", 30800, 308, 60, 107.0, 200],
+  ["Red T1 0★", 30800, 308, 60, 107.5, 300],
+  ["Red T1 0★ + 1/5", 32600, 326, 64, 108.0, 310],
+  ["Red T1 0★ + 2/5", 32600, 326, 64, 108.5, 320],
+  ["Red T1 0★ + 3/5", 32600, 326, 64, 109.0, 330],
+  ["Red T1 0★ + 4/5", 32600, 326, 64, 109.5, 340],
+  ["Red T1 1★", 32600, 326, 64, 110.0, 350],
+  ["Red T1 1★ + 1/5", 34600, 346, 68, 110.5, 360],
+  ["Red T1 1★ + 2/5", 34600, 346, 68, 111.0, 370],
+  ["Red T1 1★ + 3/5", 34600, 346, 68, 111.5, 380],
+  ["Red T1 1★ + 4/5", 34600, 346, 68, 112.0, 390],
+  ["Red T1 2★", 34600, 346, 68, 112.5, 400],
+  ["Red T1 2★ + 1/5", 36600, 366, 72, 113.0, 410],
+  ["Red T1 2★ + 2/5", 36600, 366, 72, 113.5, 420],
+  ["Red T1 2★ + 3/5", 36600, 366, 72, 114.0, 430],
+  ["Red T1 2★ + 4/5", 36600, 366, 72, 114.5, 440],
+  ["Red T1 3★", 36600, 366, 72, 115.0, 450],
+  ["Red T1 3★ + 1/5", 44000, 440, 86, 115.5, 460],
+  ["Red T1 3★ + 2/5", 44000, 440, 86, 116.0, 470],
+  ["Red T1 3★ + 3/5", 44000, 440, 86, 116.5, 480],
+  ["Red T1 3★ + 4/5", 44000, 440, 86, 117.0, 490],
+  ["Red T2 0★", 44000, 440, 86, 117.5, 590],
+  ["Red T2 0★ + 1/5", 46600, 466, 92, 118.0, 600],
+  ["Red T2 0★ + 2/5", 46600, 466, 92, 118.5, 610],
+  ["Red T2 0★ + 3/5", 46600, 466, 92, 119.0, 620],
+  ["Red T2 0★ + 4/5", 46600, 466, 92, 119.5, 630],
+  ["Red T2 1★", 46600, 466, 92, 120.0, 640],
+  ["Red T2 1★ + 1/5", 49400, 494, 98, 120.5, 650],
+  ["Red T2 1★ + 2/5", 49400, 494, 98, 121.0, 660],
+  ["Red T2 1★ + 3/5", 49400, 494, 98, 121.5, 670],
+  ["Red T2 1★ + 4/5", 49400, 494, 98, 122.0, 680],
+  ["Red T2 2★", 49400, 494, 98, 122.5, 690],
+  ["Red T2 2★ + 1/5", 52400, 524, 104, 123.0, 700],
+  ["Red T2 2★ + 2/5", 52400, 524, 104, 123.5, 710],
+  ["Red T2 2★ + 3/5", 52400, 524, 104, 124.0, 720],
+  ["Red T2 2★ + 4/5", 52400, 524, 104, 124.5, 730],
+  ["Red T2 3★", 52400, 524, 104, 125.0, 740],
+  ["Red T2 3★ + 1/5", 57600, 576, 114, 125.55, 750],
+  ["Red T2 3★ + 2/5", 57600, 576, 114, 126.1, 760],
+  ["Red T2 3★ + 3/5", 57600, 576, 114, 126.65, 770],
+  ["Red T2 3★ + 4/5", 57600, 576, 114, 127.2, 780],
+  ["Red T3 0★", 57600, 576, 114, 127.75, 880],
+  ["Red T3 0★ + 1/5", 60400, 604, 120, 128.3, 890],
+  ["Red T3 0★ + 2/5", 60400, 604, 120, 128.85, 900],
+  ["Red T3 0★ + 3/5", 60400, 604, 120, 129.4, 910],
+  ["Red T3 0★ + 4/5", 60400, 604, 120, 129.95, 920],
+  ["Red T3 1★", 60400, 604, 120, 130.5, 930],
+  ["Red T3 1★ + 1/5", 63400, 634, 126, 131.05, 940],
+  ["Red T3 1★ + 2/5", 63400, 634, 126, 131.6, 950],
+  ["Red T3 1★ + 3/5", 63400, 634, 126, 132.15, 960],
+  ["Red T3 1★ + 4/5", 63400, 634, 126, 132.7, 970],
+  ["Red T3 2★", 63400, 634, 126, 133.25, 980],
+  ["Red T3 2★ + 1/5", 66600, 666, 132, 133.8, 990],
+  ["Red T3 2★ + 2/5", 66600, 666, 132, 134.35, 1000],
+  ["Red T3 2★ + 3/5", 66600, 666, 132, 134.9, 1010],
+  ["Red T3 2★ + 4/5", 66600, 666, 132, 135.45, 1020],
+  ["Red T3 3★", 66600, 666, 132, 136.0, 1030],
+  ["Red T3 3★ + 1/5", 73200, 732, 146, 136.55, 1040],
+  ["Red T3 3★ + 2/5", 73200, 732, 146, 137.1, 1050],
+  ["Red T3 3★ + 3/5", 73200, 732, 146, 137.65, 1060],
+  ["Red T3 3★ + 4/5", 73200, 732, 146, 138.2, 1070],
+  ["Red T4 0★", 73200, 732, 146, 138.75, 1170],
+  ["Red T4 0★ + 1/5", 76800, 768, 154, 139.3, 1180],
+  ["Red T4 0★ + 2/5", 76800, 768, 154, 139.85, 1190],
+  ["Red T4 0★ + 3/5", 76800, 768, 154, 140.4, 1200],
+  ["Red T4 0★ + 4/5", 76800, 768, 154, 140.95, 1210],
+  ["Red T4 1★", 76800, 768, 154, 141.5, 1220],
+  ["Red T4 1★ + 1/5", 80600, 806, 162, 142.05, 1230],
+  ["Red T4 1★ + 2/5", 80600, 806, 162, 142.6, 1240],
+  ["Red T4 1★ + 3/5", 80600, 806, 162, 143.15, 1250],
+  ["Red T4 1★ + 4/5", 80600, 806, 162, 143.7, 1260],
+  ["Red T4 2★", 80600, 806, 162, 144.25, 1270],
+  ["Red T4 2★ + 1/5", 84600, 846, 170, 144.8, 1280],
+  ["Red T4 2★ + 2/5", 84600, 846, 170, 145.35, 1290],
+  ["Red T4 2★ + 3/5", 84600, 846, 170, 145.9, 1300],
+  ["Red T4 2★ + 4/5", 84600, 846, 170, 146.45, 1310],
+  ["Red T4 3★", 84600, 846, 170, 147.0, 1320],
+  ["Red T4 3★ + 1/5", 93000, 930, 188, 147.6, 1330],
+  ["Red T4 3★ + 2/5", 93000, 930, 188, 148.2, 1340],
+  ["Red T4 3★ + 3/5", 93000, 930, 188, 148.8, 1350],
+  ["Red T4 3★ + 4/5", 93000, 930, 188, 149.4, 1360],
+  ["Red T5 0★", 93000, 930, 188, 150.0, 1460],
+  ["Red T5 0★ + 1/5", 95800, 958, 194, 150.6, 1470],
+  ["Red T5 0★ + 2/5", 95800, 958, 194, 151.2, 1480],
+  ["Red T5 0★ + 3/5", 95800, 958, 194, 151.8, 1490],
+  ["Red T5 0★ + 4/5", 95800, 958, 194, 152.4, 1500],
+  ["Red T5 1★", 95800, 958, 194, 153.0, 1510],
+  ["Red T5 1★ + 1/5", 98600, 986, 200, 153.6, 1520],
+  ["Red T5 1★ + 2/5", 98600, 986, 200, 154.2, 1530],
+  ["Red T5 1★ + 3/5", 98600, 986, 200, 154.8, 1540],
+  ["Red T5 1★ + 4/5", 98600, 986, 200, 155.4, 1550],
+  ["Red T5 2★", 98600, 986, 200, 156.0, 1560],
+  ["Red T5 2★ + 1/5", 101600, 1016, 206, 156.6, 1570],
+  ["Red T5 2★ + 2/5", 101600, 1016, 206, 157.2, 1580],
+  ["Red T5 2★ + 3/5", 101600, 1016, 206, 157.8, 1590],
+  ["Red T5 2★ + 4/5", 101600, 1016, 206, 158.4, 1600],
+  ["Red T5 3★", 101600, 1016, 206, 159.0, 1610],
+  ["Red T5 3★ + 1/5", 109800, 1098, 222, 159.6, 1620],
+  ["Red T5 3★ + 2/5", 109800, 1098, 222, 160.2, 1630],
+  ["Red T5 3★ + 3/5", 109800, 1098, 222, 160.8, 1640],
+  ["Red T5 3★ + 4/5", 109800, 1098, 222, 161.4, 1650],
+  ["Red T6 0★", 109800, 1098, 222, 162.0, 1750],
+  ["Red T6 0★ + 1/5", 113000, 1130, 228, 162.6, 1765],
+  ["Red T6 0★ + 2/5", 113000, 1130, 228, 163.2, 1780],
+  ["Red T6 0★ + 3/5", 113000, 1130, 228, 163.8, 1795],
+  ["Red T6 0★ + 4/5", 113000, 1130, 228, 164.4, 1810],
+  ["Red T6 1★", 113000, 1130, 228, 165.0, 1825],
+  ["Red T6 1★ + 1/5", 116400, 1164, 234, 165.6, 1840],
+  ["Red T6 1★ + 2/5", 116400, 1164, 234, 166.2, 1855],
+  ["Red T6 1★ + 3/5", 116400, 1164, 234, 166.8, 1870],
+  ["Red T6 1★ + 4/5", 116400, 1164, 234, 167.4, 1885],
+  ["Red T6 2★", 116400, 1164, 234, 168.0, 1900],
+  ["Red T6 2★ + 1/5", 119800, 1198, 242, 168.6, 1920],
+  ["Red T6 2★ + 2/5", 119800, 1198, 242, 169.2, 1940],
+  ["Red T6 2★ + 3/5", 119800, 1198, 242, 169.8, 1960],
+  ["Red T6 2★ + 4/5", 119800, 1198, 242, 170.4, 1980],
+  ["Red T6 3★", 119800, 1198, 242, 171.0, 2000]
+];
+const MAX = 50, STEP = 0.015;
+
+// ---- Math (no page code in this part) ----
+const CUM = [[0, 0, 0]];                                  // total cost up to each row
+for (const g of GEAR) CUM.push(CUM[CUM.length - 1].map((c, r) => c + g[r + 1]));
+const INF = [1000, 10, 2];                                // infusion level L costs L times this
+const tri = n => n * (n + 1) / 2;
+const stat = p => GEAR[p.i][4] * (1 + STEP * p.n);
+const cost = (a, b) => INF.map((c, r) => CUM[b.i + 1][r] - CUM[a.i + 1][r] + c * (tri(b.n) - tri(a.n)));
+const fits = (c, have) => c.every((x, r) => x <= have[r]);
+const minus = (a, b) => a.map((x, r) => x - b[r]);
+
+// Keep making the purchase with the most stat for its cost until nothing is affordable.
+function fill(start, have, weight, maxInf) {
+  const now = start.map(p => ({ ...p }));
+  let left = [...have];
+  for (;;) {
+    let best = null, top = 0;
+    now.forEach((p, k) => {
+      for (let a = 0; a <= 12 && p.i + a < GEAR.length; a++)
+        for (let b = a ? 0 : 1; b <= 10 && p.n + b <= Math.max(maxInf, p.n); b++) {
+          const q = { i: p.i + a, n: p.n + b }, c = cost(p, q);
+          if (!fits(c, left)) break;
+          const s = (stat(q) - stat(p)) / c.reduce((t, x, r) => t + weight[r] * x / (have[r] || 1), 1e-12);
+          if (s > top) { top = s; best = { k, q, c }; }
+        }
+    });
+    if (!best) return { now, left };
+    now[best.k] = best.q;
+    left = minus(left, best.c);
+  }
+}
+// Then rework one piece at a time, trying every gear and infusion level it could reach.
+function polish(start, plan, maxInf) {
+  let { now, left } = plan;
+  for (let again = true, guard = 0; again && guard < 20; guard++) {
+    again = false;
+    start.forEach((p, k) => {
+      const have = left.map((x, r) => x + cost(p, now[k])[r]);
+      let best = now[k];
+      for (let i = p.i; i < GEAR.length && fits(cost(p, { i, n: p.n }), have); i++)
+        for (let n = p.n; n <= Math.max(maxInf, p.n) && fits(cost(p, { i, n }), have); n++)
+          if (stat({ i, n }) > stat(best) + 1e-9) best = { i, n };
+      if (best !== now[k]) { now[k] = best; left = minus(have, cost(p, best)); again = true; }
+    });
+  }
+  return { now, left };
+}
+const troops = p => Math.floor(GEAR[p.i][5] * (1 + STEP * p.n) + 1e-6);   // deployment capacity, shown only
+const total = ps => ps.reduce((t, p) => t + stat(p), 0);
+function solve(start, have, maxInf = MAX) {
+  let best = null;
+  for (const w of [[1, 1, 1], [1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 0, 3], [3, 0, 1]]) {
+    const plan = polish(start, fill(start, have, w, maxInf), maxInf);
+    if (!best || total(plan.now) > total(best.now) + 1e-9) best = plan;
+  }
+  return best;
+}
+// Tipping table: infuse while the next level gives more stat per satin than the next star does.
+const STARS = GEAR.map((g, i) => i).filter(i => !GEAR[i][0].includes("+") && /^(Gold|Red)/.test(GEAR[i][0]));
+function tip(k) {
+  if (k + 1 >= STARS.length) return MAX;
+  const a = STARS[k], b = STARS[k + 1], base = GEAR[a][4], gain = GEAR[b][4] - base, price = CUM[b + 1][0] - CUM[a + 1][0];
+  let L = 0;
+  while (L < MAX && STEP * base / (1000 * (L + 1)) > gain * (1 + STEP * L) / price) L++;
+  return L;
+}
+// ---- End of math ----
+
+const $ = id => document.getElementById(id);
+const num = n => n.toLocaleString("en-US");
+const pct = x => (Math.floor(x * 100 + 1e-6) / 100).toFixed(2) + "%";   // the game drops extra decimals
+const whole = v => Number(String(v).replace(/\D/g, "")) || 0;
+let pieces = Array.from({ length: 6 }, () => ({ i: GEAR.findIndex(g => g[0] === "Gold T3 0★"), n: 0 }));
+
+const tiers = [...new Set(GEAR.map(g => g[0].replace(/ \d★.*/, "")))];
+const gearOptions = tiers.map(t => `<optgroup label="${t}">${GEAR.map((g, i) =>
+  g[0].replace(/ \d★.*/, "") === t ? `<option value="${i}">${g[0]}</option>` : "").join("")}</optgroup>`).join("");
+const infOptions = Array.from({ length: MAX + 1 }, (_, n) => `<option>${n}</option>`).join("");
+
+function drawPieces() {
+  const count = +$("count").value, same = $("same").checked || count === 1;
+  $("sameWrap").hidden = count === 1;
+  if (same) pieces = pieces.map(() => ({ ...pieces[0] }));
+  $("pieces").innerHTML = Array.from({ length: same ? 1 : count }, (_, k) => {
+    const who = same ? (count === 1 ? "Gear level" : "Gear level of each") : `Piece ${k + 1} gear level`;
+    return `<div class="grid"><div><label for="g${k}">${who}</label><select id="g${k}">${gearOptions}</select></div>
+      <div><label for="n${k}">Infusion level</label><select id="n${k}">${infOptions}</select></div></div>`;
+  }).join("");
+  for (let k = 0; k < (same ? 1 : count); k++) {
+    $("g" + k).value = pieces[k].i;
+    $("n" + k).value = pieces[k].n;
+    const read = () => {
+      const p = { i: +$("g" + k).value, n: +$("n" + k).value };
+      if (same) pieces = pieces.map(() => ({ ...p })); else pieces[k] = p;
+      update();
+    };
+    $("g" + k).onchange = read;
+    $("n" + k).onchange = read;
+  }
+  update();
+}
+
+function update() {
+  const count = +$("count").value, start = pieces.slice(0, count);
+  const have = ["satin", "threads", "visions"].map(id => whole($(id).value));
+  const plan = solve(start, have), gain = total(plan.now) - total(start);
+
+  // Pieces that start and end the same share one box.
+  const groups = {};
+  plan.now.forEach((q, k) => {
+    const p = start[k], key = [p.i, p.n, q.i, q.n].join();
+    (groups[key] ||= { p, q, who: [] }).who.push(k + 1);
+  });
+  $("plan").innerHTML = Object.values(groups).map(({ p, q, who }) => {
+    const title = count === 1 ? "Your piece" : who.length === count ? (count === 2 ? "Both pieces" : `All ${count} pieces`)
+      : who.length === 1 ? `Piece ${who[0]}` : `Pieces ${who.slice(0, -1).join(", ")} and ${who[who.length - 1]}`;
+    const buy = [];
+    if (q.n > p.n) buy.push(`Infuse from ${p.n} to ${q.n}`);
+    if (q.i > p.i) buy.push(`Upgrade to ${GEAR[q.i][0]}`);
+    const done = p.i === GEAR.length - 1 && p.n === MAX;
+    return `<div class="step"><h3>${title}</h3>${buy.map(b => `<b>${b}</b>`).join("") || `<b>${done ? "Already maxed" : "Nothing yet, save up"}</b>`}
+      <span>${buy.length ? `Stats go from ${pct(stat(p))} to ${pct(stat(q))}` : `Stats stay at ${pct(stat(p))}`}</span>${buy.length && troops(q) ? `<br><span>Deployment capacity goes from ${num(troops(p))} to ${num(troops(q))}</span>` : ""}</div>`;
+  }).join("");
+  $("left").textContent = `Left over: ${num(plan.left[0])} satin, ${num(plan.left[1])} threads, ${num(plan.left[2])} visions.`;
+
+  const only = total(solve(start, have, 0).now) - total(start);
+  $("cmp").hidden = !plan.now.some((q, k) => q.n > start[k].n);
+  $("across").textContent = count === 1 ? "" : `, ${count === 2 ? "both" : `all ${count}`} pieces added together`;
+  $("infVal").textContent = "+" + pct(gain);
+  $("upVal").textContent = "+" + pct(only);
+  $("infBar").style.width = "100%";
+  $("upBar").style.width = 100 * only / (gain || 1) + "%";
+}
+
+const LAST = STARS.findIndex((_, k) => STARS.slice(k).every((_, j) => tip(k + j) === MAX));
+$("rows").innerHTML = STARS.slice(0, LAST + 1).map((i, k) =>
+  `<tr><td>${GEAR[i][0]}${k === LAST ? " and up" : ""}</td><td>${tip(k)}${k === LAST ? " (max)" : ""}</td><td><div class="track"><i class="inf" style="width:${100 * tip(k) / MAX}%"></i></div></td></tr>`).join("");
+
+document.querySelectorAll("input[type=text]").forEach(el => {
+  // Anything that isn't a digit is dropped as you type; plain digits are never touched.
+  el.addEventListener("input", () => {
+    if (!/\D/.test(el.value)) return;
+    const pos = el.selectionStart - (el.value.slice(0, el.selectionStart).match(/\D/g) || []).length;
+    el.value = el.value.replace(/\D/g, "");
+    el.setSelectionRange(pos, pos);
+  });
+  // Clicking in selects the whole number; skip the mouseup that would undo that.
+  let justFocused = false;
+  el.addEventListener("focus", () => { el.select(); justFocused = true; });
+  el.addEventListener("mouseup", e => { if (justFocused) e.preventDefault(); justFocused = false; });
+  el.addEventListener("change", () => { el.value = whole(el.value); update(); });
+});
+$("count").addEventListener("change", drawPieces);
+$("same").addEventListener("change", drawPieces);
+drawPieces();
+</script>
+</body>
+</html>

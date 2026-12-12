@@ -104,7 +104,7 @@
   <details class="card" open>
     <summary><h2>Good to know</h2></summary>
     <ul>
-      <li><b>Infusion multiplies.</b> Level 10 is 15%, so an 87.38% piece becomes 87.38 × 1.15 = 100.48%. Deployment capacity on Red gear is multiplied the same way, based on player reports.</li>
+      <li><b>Infusion multiplies.</b> Level 10 is 15%, so an 87.38% piece becomes 87.38 × 1.15 = 100.48%. Deployment capacity on Red gear is multiplied the same way.</li>
       <li><b>The plan goes for the most attack and defense.</b> Deployment capacity and set bonuses do not affect what it picks.</li>
       <li><b>Costs and stats were copied in December 2026.</b> If the game changes them, this page will be out of date. They came from these two pages:
         <ul>
@@ -444,7 +444,7 @@ function update() {
 
 const LAST = STARS.findIndex((_, k) => STARS.slice(k).every((_, j) => tip(k + j) === MAX));
 $("rows").innerHTML = STARS.slice(0, LAST + 1).map((i, k) =>
-  `<tr><td>${GEAR[i][0]}${k === LAST ? " and up" : ""}</td><td>${tip(k)}${k === LAST ? " (max)" : ""}</td><td><div class="track"><i class="inf" style="width:${100 * tip(k) / MAX}%"></i></div></td></tr>`).join("");
+  `<tr><td>${GEAR[i][0]}${k === LAST ? " to T6 3★" : ""}</td><td>${tip(k)}${k === LAST ? " (max)" : ""}</td><td><div class="track"><i class="inf" style="width:${100 * tip(k) / MAX}%"></i></div></td></tr>`).join("");
 
 document.querySelectorAll("input[type=text]").forEach(el => {
   // Anything that isn't a digit is dropped as you type; plain digits are never touched.

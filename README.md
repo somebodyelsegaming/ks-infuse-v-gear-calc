@@ -26,7 +26,8 @@ random one- and two-piece cases it found the best plan in 198, and was 0.3%
 short of the best gain on average (7.7% at worst).
 
 Set bonuses and deployment capacity do not affect what it picks. The deployment
-capacity shown assumes infusion multiplies it, based on player reports.
+capacity shown is multiplied by infusion too (checked against battle reports: a
+Red T1 piece shows 300 at infusion 0 and 318 at infusion 4).
 
 ## Credits
 

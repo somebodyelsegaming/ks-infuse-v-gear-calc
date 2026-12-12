@@ -106,7 +106,7 @@
     <ul>
       <li><b>Infusion multiplies.</b> Level 10 is 15%, so an 87.38% piece becomes 87.38 × 1.15 = 100.48%. Deployment capacity on Red gear is multiplied the same way.</li>
       <li><b>The plan goes for the most attack and defense.</b> Deployment capacity and set bonuses do not affect what it picks.</li>
-      <li><b>Costs and stats were copied in December 2026.</b> If the game changes them, this page will be out of date. They came from these two pages:
+      <li><b>Costs and stats were copied on 2026-12-11.</b> If the game changes them, this page will be out of date. They came from these two pages:
         <ul>
           <li><a href="https://kingshotoptimizer.com/governor-gear/references/">Governor gear upgrade costs and stats</a></li>
           <li><a href="https://kingshotoptimizer.com/governor-gear/references/infusion/">Infusion costs and stat bonuses</a></li>
@@ -115,6 +115,7 @@
       </li>
     </ul>
   </details>
+  <p class="sub" id="updated">Costs and stats copied 2026-12-11.</p>
 </main>
 <script>
 // [gear, satin, threads, visions, stat %, deployment capacity]: the cost is for this one purchase.
@@ -463,6 +464,9 @@ document.querySelectorAll("input[type=text]").forEach(el => {
 $("count").addEventListener("change", drawPieces);
 $("same").addEventListener("change", drawPieces);
 drawPieces();
+// Page date comes from the host's Last-Modified header, so each publish updates it with no upkeep.
+const built = new Date(document.lastModified), two = n => String(n).padStart(2, "0");
+$("updated").textContent = `Page last updated ${built.getFullYear()}-${two(built.getMonth() + 1)}-${two(built.getDate())}. ` + $("updated").textContent;
 </script>
 </body>
 </html>

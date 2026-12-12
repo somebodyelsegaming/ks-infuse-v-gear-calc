@@ -51,6 +51,10 @@
   td:nth-child(2) { font-weight: 700; font-size: 1.15rem; width: 5.5em; font-variant-numeric: tabular-nums; }
   td .track { height: 12px; margin: 0; }
   ul { margin: 8px 0 0; padding-left: 20px; } li { margin-bottom: 8px; }
+  summary { cursor: pointer; }
+  summary h2 { display: inline; }
+  details[open] > summary { margin-bottom: 8px; }
+  details ul ul { margin-bottom: 8px; }
 </style>
 </head>
 <body>
@@ -87,18 +91,18 @@
     <div class="opt"><div><span>Only upgrading gear, no infusion</span><strong id="upVal"></strong></div><div class="track"><i class="up" id="upBar"></i></div></div>
   </div>
 
-  <div class="card">
-    <h2>Quick reference: tipping points</h2>
+  <details class="card" open>
+    <summary><h2>Quick reference: tipping points</h2></summary>
     <p>Find your gear. Infuse to that level, then buy the next star. Then move down one row and repeat.</p>
     <table>
       <thead><tr><th>Your gear</th><th>Infuse to</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     <p class="small" style="margin-top:10px">Green, Blue or Purple gear? Use the planner above.</p>
-  </div>
+  </details>
 
-  <div class="card">
-    <h2>Good to know</h2>
+  <details class="card" open>
+    <summary><h2>Good to know</h2></summary>
     <ul>
       <li><b>Infusion multiplies.</b> Level 10 is 15%, so an 87.38% piece becomes 87.38 × 1.15 = 100.48%. Deployment capacity on Red gear is multiplied the same way, based on player reports.</li>
       <li><b>The plan goes for the most attack and defense.</b> Deployment capacity and set bonuses do not affect what it picks.</li>
@@ -107,9 +111,10 @@
           <li><a href="https://kingshotoptimizer.com/governor-gear/references/">Governor gear upgrade costs and stats</a></li>
           <li><a href="https://kingshotoptimizer.com/governor-gear/references/infusion/">Infusion costs and stat bonuses</a></li>
         </ul>
+        Find them useful? <a href="https://kingshotoptimizer.com/support/">Support Kingshot Optimizer's work here</a>.
       </li>
     </ul>
-  </div>
+  </details>
 </main>
 <script>
 // [gear, satin, threads, visions, stat %, deployment capacity]: the cost is for this one purchase.
